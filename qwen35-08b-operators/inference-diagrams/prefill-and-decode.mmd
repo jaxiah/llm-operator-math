@@ -1,0 +1,17 @@
+flowchart TB
+    p["Prefill · 一次读取 41 个图文位置"] --> pc["保留各文本层缓存"]
+    p --> pl["末位置 logits · 选出 ID 6105 “ blue”"]
+    pc --> d["Decode · 输入最新 token 与缓存<br/>首步输入 ID 6105"]
+    pl --> d
+    d --> dc["DeltaNet 更新矩阵与卷积缓存<br/>GQA 追加 K/V · 首步增至 42"]
+    d --> dl["从当前 logits 选出下一个 ID"]
+    dc --> again{"达到停止条件？"}
+    dl --> again
+    again --> |"否"| d
+    again --> |"是"| stop["结束 · 解码为文本"]
+    classDef prefill fill:#eaf0ff,stroke:#4b70b5,color:#1a355d
+    classDef cache fill:#e7f6f0,stroke:#2b816f,color:#173c37
+    classDef generated fill:#f0eafc,stroke:#805eb2,color:#392459
+    class p,d prefill
+    class pc,dc cache
+    class pl,dl,again,stop generated

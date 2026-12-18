@@ -1,0 +1,17 @@
+flowchart TB
+    x["输入 residual<br/>64 个 patch × 768 维"] --> n1["逐 patch LayerNorm"]
+    n1 --> p["QKV 线性投影 · 12 个头<br/>Q/K 做二维 RoPE"]
+    p --> a["每头计算 64 × 64 注意力权重<br/>用权重读出 V"]
+    a --> o["拼头并投影回 64 × 768"]
+    x --> |"保留输入"| add1["相加得到 h · 64 × 768"]
+    o --> add1
+    add1 --> n2["逐 patch LayerNorm"]
+    n2 --> f["逐 patch MLP<br/>768 → 3072 → tanh-GELU → 768"]
+    add1 --> |"保留 h"| add2["相加得到下一层输入<br/>64 × 768"]
+    f --> add2
+    classDef residual fill:#e7f6f0,stroke:#2b816f,color:#173c37
+    classDef mix fill:#eaf0ff,stroke:#4b70b5,color:#1a355d
+    classDef row fill:#f0eafc,stroke:#805eb2,color:#392459
+    class x,add1,add2 residual
+    class n1,p,a,o mix
+    class n2,f row

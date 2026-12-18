@@ -1,0 +1,16 @@
+{
+  "theme": "base",
+  "htmlLabels": false,
+  "fontFamily": "Microsoft YaHei, Segoe UI, sans-serif",
+  "themeVariables": {
+    "fontFamily": "Microsoft YaHei, Segoe UI, sans-serif",
+    "fontSize": "15px",
+    "lineColor": "#526783"
+  },
+  "flowchart": {
+    "htmlLabels": false,
+    "wrappingWidth": 260,
+    "nodeSpacing": 36,
+    "rankSpacing": 30
+  }
+}

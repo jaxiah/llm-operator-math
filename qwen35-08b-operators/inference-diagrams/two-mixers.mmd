@@ -1,0 +1,19 @@
+flowchart TB
+    subgraph delta["Gated DeltaNet · 第 0 层"]
+        direction TB
+        ds["过去压进矩阵 S<br/>另存短卷积历史"] --> du["当前 K、V 先更新 S"]
+        dq["当前 Q"] --> dr["用 Q 从 S 取出向量"]
+        du --> dr
+        dr --> do["门控读出 → 1024 维分支输出"]
+    end
+    subgraph full["门控 GQA · 第 3 层"]
+        direction TB
+        fs["逐位置保留 K 和 V<br/>［前面的 K/V］"] --> fu["追加当前 K、V"]
+        fq["当前 Q"] --> fr["与每个 K 打分<br/>Softmax 加权求和 V"]
+        fu --> fr
+        fr --> fo["门控读出 → 1024 维分支输出"]
+    end
+    classDef recurrent fill:#e7f6f0,stroke:#2b816f,color:#173c37
+    classDef attention fill:#eaf0ff,stroke:#4b70b5,color:#1a355d
+    class ds,du,dq,dr,do recurrent
+    class fs,fu,fq,fr,fo attention

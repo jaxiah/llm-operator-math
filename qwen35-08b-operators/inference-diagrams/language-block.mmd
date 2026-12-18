@@ -1,0 +1,17 @@
+flowchart TB
+    x["输入 residual<br/>[B, T, 1024]"] --> n1["逐 token RMSNorm"]
+    n1 --> delta["第 0、1、2 层类型<br/>DeltaNet 读写递归矩阵与短卷积缓存"]
+    n1 --> gqa["第 3 层类型<br/>GQA 追加 KV 并访问可见位置"]
+    delta --> |"该层只走其中一支"| add1["加回 residual<br/>[B, T, 1024]"]
+    gqa --> add1
+    x --> |"保留输入"| add1
+    add1 --> n2["逐 token RMSNorm"]
+    n2 --> ff["SwiGLU<br/>1024 → 两路 3584 → 逐元素门控 → 1024"]
+    add1 --> |"保留 h"| add2["相加得到下一层输入<br/>[B, T, 1024]"]
+    ff --> add2
+    classDef residual fill:#e7f6f0,stroke:#2b816f,color:#173c37
+    classDef mix fill:#eaf0ff,stroke:#4b70b5,color:#1a355d
+    classDef row fill:#f0eafc,stroke:#805eb2,color:#392459
+    class x,add1,add2 residual
+    class n1,delta,gqa mix
+    class n2,ff row

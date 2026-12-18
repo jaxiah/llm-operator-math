@@ -1,0 +1,14 @@
+flowchart TB
+    image["128 × 128 RGB 图像"] --> vis["64 个 patch · 12 个视觉 block<br/>合并成 16 个 1024 维图像向量"]
+    prompt["文字问题 + 聊天模板"] --> emb["Tokenizer + Embedding<br/>41 个位置，含 16 个图像槽"]
+    vis --> merge["用图像向量替换第 4–19 行<br/>拼成 [1, 41, 1024] 的图文序列"]
+    emb --> merge
+    merge --> dec["24 个文本 block · 6 组<br/>每组 3 个 DeltaNet + 1 个 GQA"]
+    dec --> head["最终 RMSNorm · 取最后一个位置<br/>LM Head 给 248,320 个词表 ID 打分"]
+    head --> token["第一个生成 token<br/>ID 6105 → “ blue”"]
+    classDef vision fill:#e7f6f0,stroke:#2b816f,color:#173c37
+    classDef text fill:#eaf0ff,stroke:#4b70b5,color:#1a355d
+    classDef joint fill:#f0eafc,stroke:#805eb2,color:#392459
+    class image,vis vision
+    class prompt,emb,dec,head text
+    class merge,token joint

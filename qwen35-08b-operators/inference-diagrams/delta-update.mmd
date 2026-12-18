@@ -1,0 +1,24 @@
+flowchart TB
+    x["当前 token 的层输入 xₜ"] --> qkv["Q/K/V 投影 · 4-tap 因果卷积 · 分头"]
+    x --> gb["a、b 投影 · 得到 λₜ 和 βₜ"]
+    x --> zz["z 投影"]
+    old["上一时刻矩阵 Sₜ₋₁"] --> decay["旧矩阵乘 λₜ"]
+    gb --> |"保留率 λₜ"| decay
+    decay --> pred["用当前 kₜ 回读旧预测"]
+    qkv --> |"kₜ"| pred
+    qkv --> |"vₜ"| err["校正量 eₜ = vₜ − 旧预测"]
+    pred --> err
+    err --> write["沿 kₜ 写入 βₜ × eₜ"]
+    gb --> |"写入系数 βₜ"| write
+    decay --> new["相加得到 Sₜ<br/>缓存供下一 token 使用"]
+    write --> new
+    new --> read["用当前 qₜ 读出"]
+    qkv --> |"qₜ"| read
+    read --> norm["Gated RMSNorm · 拼头 · 输出投影"]
+    zz --> |"读出门 zₜ"| norm
+    classDef state fill:#e7f6f0,stroke:#2b816f,color:#173c37
+    classDef input fill:#eaf0ff,stroke:#4b70b5,color:#1a355d
+    classDef output fill:#f0eafc,stroke:#805eb2,color:#392459
+    class old,decay,pred,err,write,new state
+    class x,qkv,gb,zz input
+    class read,norm output

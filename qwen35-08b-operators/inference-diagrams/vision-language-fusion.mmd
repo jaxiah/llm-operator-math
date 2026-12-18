@@ -1,0 +1,16 @@
+flowchart TB
+    visual["ViT → Patch Merger<br/>4 × 4 网格 · 16 行 × 1024"] --> joint["在位置 4–19 写入视觉特征<br/>图像与文字共用 41 个序列位置"]
+    text["模板 · 词嵌入<br/>41 行 × 1024 · 16 个占位"] --> joint
+    joint --> delta["第 0–2 层 · DeltaNet<br/>图像位置先写入状态，后面的文字读取状态"]
+    joint --> pos["位置索引<br/>图像槽用 T/H/W 坐标"]
+    delta --> h["该层的整条 residual<br/>图像槽和问题槽都已更新"]
+    h --> full["第 3 层 · GQA<br/>问题位置的 Q 可直接读取图像槽的 K/V"]
+    pos --> |"旋转 Q/K"| full
+    full --> later["其余文本层继续变换同一序列"]
+    later --> out["最后一行用于预测答案首 token<br/>图文信息随各层缓存进入 decode"]
+    classDef vision fill:#e7f6f0,stroke:#2b816f,color:#173c37
+    classDef language fill:#eaf0ff,stroke:#4b70b5,color:#1a355d
+    classDef joint fill:#f0eafc,stroke:#805eb2,color:#392459
+    class visual,delta vision
+    class text,h,full,later language
+    class joint,pos,out joint
